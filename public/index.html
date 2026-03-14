@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sahabat EMBG - Edukasi Makan Berbasis Gizi</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Font Awesome untuk Icon -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <nav class="sidebar">
+            <div class="logo">
+                <i class="fa-brands fa-apple"></i>
+                <div class="logo-text">
+                    <span>Sahabat EMBG</span>
+                    <small class="tagline">Edukasi Makan Berbasis Gizi</small>
+                </div>
+            </div>
+            <ul class="nav-links">
+                <li class="active" data-target="dashboard"><i data-lucide="layout-dashboard"></i> Dashboard</li>
+                <li data-target="diary"><i class="fa-solid fa-book-open"></i> Diary Makan</li>
+                <li data-target="chatbot"><i class="fa-regular fa-message"></i> Tanya Ahli Gizi</li>
+                <li data-target="calculator"><i class="fas fa-user-circle"></i> Profil Kesehatan</li>
+            </ul>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="content">
+            <!-- Dashboard Section -->
+            <section id="dashboard" class="page active">
+                <header>
+                    <h1>Ringkasan Harian</h1>
+                    <p id="current-date"></p>
+                </header>
+                
+                <div class="stats-grid">
+                    <div class="card">
+                        <h3>Target Kalori</h3>
+                        <p class="value" id="target-calories">2000 kcal</p>
+                    </div>
+                    <div class="card">
+                        <h3>Terkonsumsi</h3>
+                        <p class="value" id="consumed-calories">0 kcal</p>
+                    </div>
+                    <div class="card">
+                        <h3>Sisa</h3>
+                        <p class="value" id="remaining-calories">2000 kcal</p>
+                    </div>
+                </div>
+
+                <div class="charts-container">
+                    <div class="chart-card">
+                        <h3>Distribusi Makro (%)</h3>
+                        <canvas id="macroChart"></canvas>
+                    </div>
+                    <div class="chart-card">
+                        <h3>Progress Kalori</h3>
+                        <canvas id="progressChart"></canvas>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Calculator Section -->
+            <section id="calculator" class="page">
+                <h1>Profil & Kalkulator Kesehatan</h1>
+                <div class="form-container card">
+                    <div class="form-group">
+                        <label>Berat Badan (kg)</label>
+                        <input type="number" id="weight" placeholder="Contoh: 70">
+                    </div>
+                    <div class="form-group">
+                        <label>Tinggi Badan (cm)</label>
+                        <input type="number" id="height" placeholder="Contoh: 170">
+                    </div>
+                    <div class="form-group">
+                        <label>Usia (Tahun)</label>
+                        <input type="number" id="age" placeholder="Contoh: 25">
+                    </div>
+                    <div class="form-group">
+                        <label>Jenis Kelamin</label>
+                        <select id="gender">
+                            <option value="male">Laki-laki</option>
+                            <option value="female">Perempuan</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Tingkat Aktivitas</label>
+                        <select id="activity">
+                            <option value="1.2">Sedentari (Jarang olahraga)</option>
+                            <option value="1.375">Ringan (1-3 hari/minggu)</option>
+                            <option value="1.55">Sedang (3-5 hari/minggu)</option>
+                            <option value="1.725">Berat (6-7 hari/minggu)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Tujuan</label>
+                        <select id="goal">
+                            <option value="lose">Turun Berat Badan</option>
+                            <option value="maintain">Pertahankan Berat Badan</option>
+                            <option value="gain">Tambah Massa Otot</option>
+                        </select>
+                    </div>
+                    <button id="btn-save-profile" class="btn-primary">Hitung & Simpan Target</button>
+                </div>
+                
+                <div id="result-bmi" class="result-box hidden">
+                    <h3>Hasil Analisis:</h3>
+                    <p id="bmi-text"></p>
+                    <p id="bmr-text"></p>
+                    <p id="tdee-text"></p>
+                    <p id="target-text" style="font-weight: bold; color: var(--primary); margin-top: 5px;"></p>
+                </div>
+            </section>
+
+            <!-- Diary Section -->
+            <section id="diary" class="page">
+                <div class="header-action">
+                    <h1>Buku Diary Makan Harian</h1>
+                    <button id="btn-add-meal" class="btn-primary">+ Tambah Makan</button>
+                </div>
+                
+                <div id="meal-list" class="timeline">
+                    <!-- Meals will be injected here -->
+                </div>
+            </section>
+
+            <!-- Chatbot Section -->
+            <section id="chatbot" class="page">
+                <h1>Konsultasi Gizi Bersama Mbak Gita (AI)</h1>
+                <div id="chat-box" class="chat-box">
+                    <div class="message bot">Halo! Saya Mbak Gita, asisten gizi Anda. Ada yang bisa saya bantu? Anda bisa bertanya tentang gizi, atau unggah gambar makanan dan dokumen untuk dianalisis.</div>
+                </div>
+                <div id="file-preview-container" class="file-preview-container hidden"></div>
+                <form id="chat-form" class="chat-input-area">
+                    <label for="image-upload" class="chat-tool-btn" title="Unggah Gambar">
+                        <i data-lucide="image"></i>
+                        <input type="file" id="image-upload" accept="image/*" class="hidden">
+                    </label>
+                    <label for="doc-upload" class="chat-tool-btn" title="Unggah Dokumen">
+                        <i data-lucide="file-text"></i>
+                        <input type="file" id="doc-upload" accept=".pdf,.doc,.docx,.txt">
+                    </label>
+                    <input type="text" id="user-input" placeholder="Tanya sesuatu, atau unggah gambar/dokumen...">
+                    <button type="submit"><i data-lucide="send"></i></button>
+                </form>
+            </section>
+        </main>
+    </div>
+
+    <!-- Modal for adding food -->
+    <div id="meal-modal" class="modal hidden">
+        <div class="modal-content">
+            <h2 id="modal-title">Tambah Catatan Makan</h2>
+            <input type="hidden" id="edit-id">
+            <div class="form-group">
+                <label>Tanggal</label>
+                <input type="date" id="food-date">
+            </div>
+            <div class="form-group">
+                <label>Nama Makanan</label>
+                <input type="text" id="food-name" placeholder="Misal: Nasi Putih">
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Kalori (kcal)</label>
+                    <input type="number" id="food-cal">
+                </div>
+                <div class="form-group">
+                    <label>Kategori</label>
+                    <select id="food-category">
+                        <option value="Sarapan">Sarapan</option>
+                        <option value="Makan Siang">Makan Siang</option>
+                        <option value="Makan Malam">Makan Malam</option>
+                        <option value="Cemilan">Cemilan</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group"><label>Protein (g)</label><input type="number" id="food-prot"></div>
+                <div class="form-group"><label>Karbo (g)</label><input type="number" id="food-carb"></div>
+                <div class="form-group"><label>Lemak (g)</label><input type="number" id="food-fat"></div>
+            </div>
+            <div class="modal-actions">
+                <button id="btn-close-modal" class="btn-secondary">Batal</button>
+                <button id="btn-submit-meal" class="btn-primary">Simpan</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script>lucide.createIcons();</script>
+</body>
+</html>
